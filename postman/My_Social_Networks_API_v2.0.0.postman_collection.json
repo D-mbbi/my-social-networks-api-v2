@@ -1,0 +1,1187 @@
+{
+  "info": {
+    "name": "My Social Networks API v2.0.0",
+    "description": "Documentation complète de l'API REST de refonte (Node.js + Express + MongoDB Atlas). Inclut la description fonctionnelle de chaque endpoint et sous-ressource ainsi que des exemples de réponses pour validation fonctionnelle et cybersécurité.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Users (CRUDS)",
+      "description": "Gestion des utilisateurs : création avec unicité stricte de l'email, consultation, recherche, mise à jour et suppression.",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Camille Laurent\",\n  \"email\": \"camille.laurent@exemple.fr\",\n  \"role\": \"member\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] },
+            "description": "**Fonctionnalité :** Crée un nouvel utilisateur avec un email unique.\n\n**Règles métier & sécurité :** `name` et `email` sont obligatoires ; l'email est normalisé en minuscules et rejeté en `409 Conflict` s'il existe déjà.\n\n**Données retournées :** Objet utilisateur créé (`201 Created`) avec `id`, `name`, `email`, `role` et `createdAt`."
+          },
+          "response": [
+            {
+              "name": "201 Created - Utilisateur créé",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Camille Laurent\",\n  \"email\": \"camille.laurent@exemple.fr\",\n  \"role\": \"member\"\n}"
+                },
+                "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"usr_a1b2c3d4\",\n  \"name\": \"Camille Laurent\",\n  \"email\": \"camille.laurent@exemple.fr\",\n  \"role\": \"member\",\n  \"createdAt\": \"2026-11-26T10:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List / Search Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users?q=camille",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "q", "value": "camille", "description": "Recherche textuelle sur le nom ou l'email" },
+                { "key": "email", "value": "", "disabled": true, "description": "Filtre exact par email" }
+              ]
+            },
+            "description": "**Fonctionnalité :** Liste tous les utilisateurs ou filtre par mot-clé (`q`) / adresse email (`email`).\n\n**Données retournées :** Tableau JSON (`200 OK`) des utilisateurs correspondants."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des utilisateurs",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"usr_a1b2c3d4\",\n    \"name\": \"Camille Laurent\",\n    \"email\": \"camille.laurent@exemple.fr\",\n    \"role\": \"member\",\n    \"createdAt\": \"2026-11-26T10:00:00.000Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "description": "**Fonctionnalité :** Récupère le profil détaillé d'un utilisateur via son identifiant.\n\n**Données retournées :** Objet utilisateur (`200 OK`) ou `404 Not Found` si inexistant."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail utilisateur",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"usr_a1b2c3d4\",\n  \"name\": \"Camille Laurent\",\n  \"email\": \"camille.laurent@exemple.fr\",\n  \"role\": \"member\",\n  \"createdAt\": \"2026-11-26T10:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Camille Laurent-Martin\",\n  \"role\": \"organizer\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "description": "**Fonctionnalité :** Met à jour le nom, le rôle ou l'email d'un utilisateur tout en vérifiant l'unicité de l'email.\n\n**Données retournées :** Objet utilisateur mis à jour (`200 OK`) ou `409 Conflict` en cas de doublon d'email."
+          },
+          "response": [
+            {
+              "name": "200 OK - Utilisateur mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"usr_a1b2c3d4\",\n  \"name\": \"Camille Laurent-Martin\",\n  \"email\": \"camille.laurent@exemple.fr\",\n  \"role\": \"organizer\",\n  \"createdAt\": \"2026-11-26T10:00:00.000Z\",\n  \"updatedAt\": \"2026-11-26T10:15:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}"] },
+            "description": "**Fonctionnalité :** Supprime un compte utilisateur existant.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Utilisateur supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"usr_a1b2c3d4\",\n    \"name\": \"Camille Laurent-Martin\",\n    \"email\": \"camille.laurent@exemple.fr\",\n    \"role\": \"organizer\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Events (CRUDS)",
+      "description": "Création rapide d'événements (nom, description, dates, lieu, photo de couverture, visibilité public/privé, organisateurs, participants, invitation automatique des membres d'un groupe et activation des modules billetterie, shopping list et covoiturage).",
+      "item": [
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Soirée Tech & Communauté\",\n  \"description\": \"Rencontre annuelle des membres, conférences et échanges.\",\n  \"startDate\": \"2026-12-10T18:30:00.000Z\",\n  \"endDate\": \"2026-12-10T22:30:00.000Z\",\n  \"location\": \"12 Rue de la Paix, 75002 Paris\",\n  \"coverPhoto\": \"https://exemple.fr/images/event-cover.jpg\",\n  \"visibility\": \"public\",\n  \"organizers\": [\"usr_a1b2c3d4\"],\n  \"participants\": [\"usr_e5f6g7h8\"],\n  \"groupId\": \"grp_a1b2c3d4\",\n  \"ticketingEnabled\": true,\n  \"shoppingListEnabled\": true,\n  \"carpoolingEnabled\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events", "host": ["{{baseUrl}}"], "path": ["events"] },
+            "description": "**Fonctionnalité :** Crée un événement avec ses informations essentielles et invite automatiquement tous les membres si `groupId` est renseigné.\n\n**Règles métier :** Au moins 1 organisateur requis ; `visibility` doit être `public` ou `private` ; si rattaché à un groupe, vérifie que le créateur est administrateur ou que le groupe autorise la création d'événements par les membres (`canShareExternally` passe à `true` si `visibility === \"public\"`).\n\n**Données retournées :** Objet événement créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Événement créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"evt_a1b2c3d4\",\n  \"name\": \"Soirée Tech & Communauté\",\n  \"description\": \"Rencontre annuelle des membres, conférences et échanges.\",\n  \"startDate\": \"2026-12-10T18:30:00.000Z\",\n  \"endDate\": \"2026-12-10T22:30:00.000Z\",\n  \"location\": \"12 Rue de la Paix, 75002 Paris\",\n  \"coverPhoto\": \"https://exemple.fr/images/event-cover.jpg\",\n  \"visibility\": \"public\",\n  \"organizers\": [\"usr_a1b2c3d4\"],\n  \"participants\": [\"usr_e5f6g7h8\", \"usr_a1b2c3d4\"],\n  \"groupId\": \"grp_a1b2c3d4\",\n  \"canShareExternally\": true,\n  \"ticketingEnabled\": true,\n  \"shoppingListEnabled\": true,\n  \"carpoolingEnabled\": true,\n  \"createdAt\": \"2026-11-26T10:10:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List / Search Events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/events?visibility=public",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"],
+              "query": [
+                { "key": "visibility", "value": "public" },
+                { "key": "q", "value": "", "disabled": true },
+                { "key": "groupId", "value": "", "disabled": true }
+              ]
+            },
+            "description": "**Fonctionnalité :** Récupère la liste des événements avec filtrage possible par `visibility`, `groupId` ou recherche (`q` sur le nom et le lieu).\n\n**Données retournées :** Tableau JSON (`200 OK`) des événements."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des événements",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"evt_a1b2c3d4\",\n    \"name\": \"Soirée Tech & Communauté\",\n    \"visibility\": \"public\",\n    \"canShareExternally\": true\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Event by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] },
+            "description": "**Fonctionnalité :** Consulte les détails d'un événement spécifique.\n\n**Données retournées :** Objet événement (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail événement",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"evt_a1b2c3d4\",\n  \"name\": \"Soirée Tech & Communauté\",\n  \"visibility\": \"public\",\n  \"ticketingEnabled\": true,\n  \"shoppingListEnabled\": true,\n  \"carpoolingEnabled\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Event",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"25 Boulevard Haussmann, 75009 Paris\",\n  \"shoppingListEnabled\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] },
+            "description": "**Fonctionnalité :** Modifie les informations, la visibilité, la liste des participants/organisateurs ou l'activation des modules d'un événement.\n\n**Données retournées :** Objet événement mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Événement mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"evt_a1b2c3d4\",\n  \"name\": \"Soirée Tech & Communauté\",\n  \"location\": \"25 Boulevard Haussmann, 75009 Paris\",\n  \"shoppingListEnabled\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["events", "{{eventId}}"] },
+            "description": "**Fonctionnalité :** Supprime un événement existant.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Événement supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"evt_a1b2c3d4\",\n    \"name\": \"Soirée Tech & Communauté\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Groups (CRUDS)",
+      "description": "Gestion des groupes publics, privés et secrets avec administrateurs, membres, icône, photo de couverture et droits de publication / création d'événements.",
+      "item": [
+        {
+          "name": "Create Group",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Développeurs Paris\",\n  \"description\": \"Communauté d'entraide et d'événements tech.\",\n  \"icon\": \"https://exemple.fr/icons/group.png\",\n  \"coverPhoto\": \"https://exemple.fr/covers/group.jpg\",\n  \"type\": \"public\",\n  \"allowMemberPosts\": true,\n  \"allowMemberEvents\": true,\n  \"admins\": [\"usr_a1b2c3d4\"],\n  \"members\": [\"usr_a1b2c3d4\", \"usr_e5f6g7h8\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/groups", "host": ["{{baseUrl}}"], "path": ["groups"] },
+            "description": "**Fonctionnalité :** Crée un groupe (`public`, `private` ou `secret`) avec au moins 1 administrateur et 1 membre.\n\n**Règles métier :** Pour un groupe `public`, `canShareEventsExternally` est à `true` afin de permettre le partage d'événements sur d'autres réseaux sociaux.\n\n**Données retournées :** Objet groupe créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Groupe créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"grp_a1b2c3d4\",\n  \"name\": \"Développeurs Paris\",\n  \"type\": \"public\",\n  \"allowMemberPosts\": true,\n  \"allowMemberEvents\": true,\n  \"canShareEventsExternally\": true,\n  \"admins\": [\"usr_a1b2c3d4\"],\n  \"members\": [\"usr_a1b2c3d4\", \"usr_e5f6g7h8\"],\n  \"createdAt\": \"2026-11-26T10:05:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List / Search Groups",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/groups?type=public",
+              "host": ["{{baseUrl}}"],
+              "path": ["groups"],
+              "query": [
+                { "key": "type", "value": "public" },
+                { "key": "q", "value": "", "disabled": true }
+              ]
+            },
+            "description": "**Fonctionnalité :** Liste les groupes et permet de filtrer par `type` (`public`, `private`, `secret`) ou par nom (`q`).\n\n**Données retournées :** Tableau JSON (`200 OK`) des groupes."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des groupes",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"grp_a1b2c3d4\",\n    \"name\": \"Développeurs Paris\",\n    \"type\": \"public\",\n    \"canShareEventsExternally\": true\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Group by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/groups/{{groupId}}", "host": ["{{baseUrl}}"], "path": ["groups", "{{groupId}}"] },
+            "description": "**Fonctionnalité :** Consulte les informations et membres d'un groupe.\n\n**Données retournées :** Objet groupe (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail groupe",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"grp_a1b2c3d4\",\n  \"name\": \"Développeurs Paris\",\n  \"type\": \"public\",\n  \"admins\": [\"usr_a1b2c3d4\"],\n  \"members\": [\"usr_a1b2c3d4\", \"usr_e5f6g7h8\"]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Group",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allowMemberPosts\": false,\n  \"allowMemberEvents\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/groups/{{groupId}}", "host": ["{{baseUrl}}"], "path": ["groups", "{{groupId}}"] },
+            "description": "**Fonctionnalité :** Met à jour les paramètres, membres, administrateurs ou droits d'un groupe.\n\n**Données retournées :** Objet groupe mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Groupe mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"grp_a1b2c3d4\",\n  \"name\": \"Développeurs Paris\",\n  \"allowMemberPosts\": false,\n  \"allowMemberEvents\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Group",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/groups/{{groupId}}", "host": ["{{baseUrl}}"], "path": ["groups", "{{groupId}}"] },
+            "description": "**Fonctionnalité :** Supprime un groupe existant.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Groupe supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"grp_a1b2c3d4\",\n    \"name\": \"Développeurs Paris\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Threads + Messages + Comments (CRUDS)",
+      "description": "Fils de discussion liés à exactement 1 groupe OU 1 événement (jamais les deux), avec création de messages et commentaires.",
+      "item": [
+        {
+          "name": "Create Thread",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Organisation & logistique\",\n  \"groupId\": \"grp_a1b2c3d4\",\n  \"eventId\": null,\n  \"authorId\": \"usr_a1b2c3d4\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/threads", "host": ["{{baseUrl}}"], "path": ["threads"] },
+            "description": "**Fonctionnalité :** Crée un fil de discussion rattaché à un groupe (`groupId`) OU à un événement (`eventId`).\n\n**Règles métier :** Fournir les deux IDs ou aucun des deux retourne `400 Bad Request`.\n\n**Données retournées :** Objet fil de discussion créé (`201 Created`) avec `messages: []`."
+          },
+          "response": [
+            {
+              "name": "201 Created - Fil créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"thr_a1b2c3d4\",\n  \"title\": \"Organisation & logistique\",\n  \"groupId\": \"grp_a1b2c3d4\",\n  \"eventId\": null,\n  \"messages\": [],\n  \"createdAt\": \"2026-11-26T10:20:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Threads",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/threads?groupId={{groupId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["threads"],
+              "query": [
+                { "key": "groupId", "value": "{{groupId}}" },
+                { "key": "eventId", "value": "", "disabled": true }
+              ]
+            },
+            "description": "**Fonctionnalité :** Liste les fils de discussion filtrés par `groupId` ou `eventId`.\n\n**Données retournées :** Tableau JSON (`200 OK`) des fils de discussion."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des fils",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"thr_a1b2c3d4\",\n    \"title\": \"Organisation & logistique\",\n    \"groupId\": \"grp_a1b2c3d4\",\n    \"eventId\": null,\n    \"messages\": []\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Thread by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/threads/{{threadId}}", "host": ["{{baseUrl}}"], "path": ["threads", "{{threadId}}"] },
+            "description": "**Fonctionnalité :** Récupère un fil de discussion complet incluant ses messages et commentaires.\n\n**Données retournées :** Objet fil de discussion (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail fil de discussion",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"thr_a1b2c3d4\",\n  \"title\": \"Organisation & logistique\",\n  \"messages\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Thread",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Organisation mise à jour\"\n}" },
+            "url": { "raw": "{{baseUrl}}/threads/{{threadId}}", "host": ["{{baseUrl}}"], "path": ["threads", "{{threadId}}"] },
+            "description": "**Fonctionnalité :** Met à jour le titre d'un fil de discussion.\n\n**Données retournées :** Objet fil mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Fil mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"thr_a1b2c3d4\",\n  \"title\": \"Organisation mise à jour\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Thread",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/threads/{{threadId}}", "host": ["{{baseUrl}}"], "path": ["threads", "{{threadId}}"] },
+            "description": "**Fonctionnalité :** Supprime un fil de discussion.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Fil supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"thr_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Post Message in Thread (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": \"usr_a1b2c3d4\",\n  \"content\": \"Bonjour à tous, la salle ouvre à 18h15.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/threads/{{threadId}}/messages", "host": ["{{baseUrl}}"], "path": ["threads", "{{threadId}}", "messages"] },
+            "description": "**Fonctionnalité :** Ajoute un message dans un fil de discussion (membre/administrateur pour un groupe ou participant/organisateur pour un événement).\n\n**Règles métier :** Retourne `403 Forbidden` si l'auteur n'a pas accès ou si la publication des membres est désactivée dans le groupe.\n\n**Données retournées :** Objet message créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Message publié",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"msg_a1b2c3d4\",\n  \"authorId\": \"usr_a1b2c3d4\",\n  \"content\": \"Bonjour à tous, la salle ouvre à 18h15.\",\n  \"comments\": [],\n  \"createdAt\": \"2026-11-26T10:25:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Comment on Message (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": \"usr_e5f6g7h8\",\n  \"content\": \"Super, merci pour l'info !\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/threads/{{threadId}}/messages/{{messageId}}/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["threads", "{{threadId}}", "messages", "{{messageId}}", "comments"]
+            },
+            "description": "**Fonctionnalité :** Ajoute un commentaire sur un message existant d'un fil de discussion.\n\n**Données retournées :** Objet commentaire créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Commentaire ajouté",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"cmt_a1b2c3d4\",\n  \"authorId\": \"usr_e5f6g7h8\",\n  \"content\": \"Super, merci pour l'info !\",\n  \"createdAt\": \"2026-11-26T10:26:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Photo Albums + Photos + Comments (CRUDS)",
+      "description": "Albums photo associés à un événement, avec ajout de photos et commentaires réservés aux participants/organisateurs de l'événement.",
+      "item": [
+        {
+          "name": "Create Album",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"title\": \"Photos de la soirée\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/albums", "host": ["{{baseUrl}}"], "path": ["albums"] },
+            "description": "**Fonctionnalité :** Crée un album photo rattaché à un événement (`eventId`).\n\n**Données retournées :** Objet album créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Album créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"alb_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"title\": \"Photos de la soirée\",\n  \"photos\": [],\n  \"createdAt\": \"2026-11-26T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Albums",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/albums?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums"],
+              "query": [{ "key": "eventId", "value": "{{eventId}}" }]
+            },
+            "description": "**Fonctionnalité :** Liste les albums photo, éventuellement filtrés par `eventId`.\n\n**Données retournées :** Tableau JSON (`200 OK`) des albums."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des albums",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"alb_a1b2c3d4\",\n    \"eventId\": \"evt_a1b2c3d4\",\n    \"title\": \"Photos de la soirée\",\n    \"photos\": []\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Album by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/albums/{{albumId}}", "host": ["{{baseUrl}}"], "path": ["albums", "{{albumId}}"] },
+            "description": "**Fonctionnalité :** Récupère un album photo ainsi que l'ensemble de ses photos et commentaires.\n\n**Données retournées :** Objet album (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail album",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"alb_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"title\": \"Photos de la soirée\",\n  \"photos\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Album",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Souvenirs de la soirée\"\n}" },
+            "url": { "raw": "{{baseUrl}}/albums/{{albumId}}", "host": ["{{baseUrl}}"], "path": ["albums", "{{albumId}}"] },
+            "description": "**Fonctionnalité :** Met à jour le titre d'un album photo.\n\n**Données retournées :** Objet album mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Album mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"alb_a1b2c3d4\",\n  \"title\": \"Souvenirs de la soirée\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Album",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/albums/{{albumId}}", "host": ["{{baseUrl}}"], "path": ["albums", "{{albumId}}"] },
+            "description": "**Fonctionnalité :** Supprime un album photo.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Album supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"alb_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Photo to Album (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"usr_e5f6g7h8\",\n  \"url\": \"https://exemple.fr/photos/scene1.jpg\",\n  \"caption\": \"Ouverture du keynote\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/albums/{{albumId}}/photos", "host": ["{{baseUrl}}"], "path": ["albums", "{{albumId}}", "photos"] },
+            "description": "**Fonctionnalité :** Ajoute une photo à l'album si `userId` est participant ou organisateur de l'événement.\n\n**Données retournées :** Objet photo créée (`201 Created`) ou `403 Forbidden` si non participant."
+          },
+          "response": [
+            {
+              "name": "201 Created - Photo ajoutée",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"pht_a1b2c3d4\",\n  \"userId\": \"usr_e5f6g7h8\",\n  \"url\": \"https://exemple.fr/photos/scene1.jpg\",\n  \"caption\": \"Ouverture du keynote\",\n  \"comments\": [],\n  \"createdAt\": \"2026-11-26T10:32:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Comment Photo in Album (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"usr_a1b2c3d4\",\n  \"content\": \"Très belle photo !\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/albums/{{albumId}}/photos/{{photoId}}/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums", "{{albumId}}", "photos", "{{photoId}}", "comments"]
+            },
+            "description": "**Fonctionnalité :** Ajoute un commentaire d'un participant ou organisateur sur une photo de l'album.\n\n**Données retournées :** Objet commentaire créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Commentaire photo ajouté",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"pcmt_a1b2c3d4\",\n  \"userId\": \"usr_a1b2c3d4\",\n  \"content\": \"Très belle photo !\",\n  \"createdAt\": \"2026-11-26T10:35:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Polls + Answers (CRUDS)",
+      "description": "Sondages créés par un organisateur d'événement avec questions à choix unique par question, et recueil des réponses des participants.",
+      "item": [
+        {
+          "name": "Create Poll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"organizerId\": \"usr_a1b2c3d4\",\n  \"title\": \"Choix du buffet\",\n  \"questions\": [\n    {\n      \"text\": \"Quelle option préférez-vous ?\",\n      \"options\": [\n        { \"id\": \"opt_1\", \"label\": \"Végétarien\" },\n        { \"id\": \"opt_2\", \"label\": \"Classique\" }\n      ]\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/polls", "host": ["{{baseUrl}}"], "path": ["polls"] },
+            "description": "**Fonctionnalité :** Crée un sondage pour un événement par l'un de ses organisateurs (`organizerId`).\n\n**Règles métier :** Chaque question doit comporter au moins 2 options ; seule 1 option peut être choisie par question lors du vote.\n\n**Données retournées :** Objet sondage créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Sondage créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"pll_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"organizerId\": \"usr_a1b2c3d4\",\n  \"title\": \"Choix du buffet\",\n  \"questions\": [\n    {\n      \"id\": \"qst_a1b2c3d4\",\n      \"text\": \"Quelle option préférez-vous ?\",\n      \"options\": [\n        { \"id\": \"opt_1\", \"label\": \"Végétarien\" },\n        { \"id\": \"opt_2\", \"label\": \"Classique\" }\n      ]\n    }\n  ],\n  \"responses\": [],\n  \"createdAt\": \"2026-11-26T10:40:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Polls",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/polls?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["polls"],
+              "query": [{ "key": "eventId", "value": "{{eventId}}" }]
+            },
+            "description": "**Fonctionnalité :** Liste les sondages associés à un événement.\n\n**Données retournées :** Tableau JSON (`200 OK`) des sondages."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des sondages",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"pll_a1b2c3d4\",\n    \"eventId\": \"evt_a1b2c3d4\",\n    \"title\": \"Choix du buffet\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Poll by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/polls/{{pollId}}", "host": ["{{baseUrl}}"], "path": ["polls", "{{pollId}}"] },
+            "description": "**Fonctionnalité :** Récupère le détail d'un sondage et ses réponses.\n\n**Données retournées :** Objet sondage (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail sondage",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"pll_a1b2c3d4\",\n  \"title\": \"Choix du buffet\",\n  \"responses\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Poll",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Choix du buffet - Final\"\n}" },
+            "url": { "raw": "{{baseUrl}}/polls/{{pollId}}", "host": ["{{baseUrl}}"], "path": ["polls", "{{pollId}}"] },
+            "description": "**Fonctionnalité :** Met à jour le titre d'un sondage.\n\n**Données retournées :** Objet sondage mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Sondage mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"pll_a1b2c3d4\",\n  \"title\": \"Choix du buffet - Final\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Poll",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/polls/{{pollId}}", "host": ["{{baseUrl}}"], "path": ["polls", "{{pollId}}"] },
+            "description": "**Fonctionnalité :** Supprime un sondage.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Sondage supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"pll_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Submit Poll Answers (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participantId\": \"usr_e5f6g7h8\",\n  \"answers\": [\n    {\n      \"questionId\": \"qst_a1b2c3d4\",\n      \"optionId\": \"opt_1\"\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/polls/{{pollId}}/answers", "host": ["{{baseUrl}}"], "path": ["polls", "{{pollId}}", "answers"] },
+            "description": "**Fonctionnalité :** Enregistre la réponse d'un participant de l'événement (une option unique par question).\n\n**Données retournées :** Objet réponse enregistrée (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Réponse enregistrée",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"ans_a1b2c3d4\",\n  \"participantId\": \"usr_e5f6g7h8\",\n  \"answers\": [\n    {\n      \"questionId\": \"qst_a1b2c3d4\",\n      \"optionId\": \"opt_1\"\n    }\n  ],\n  \"submittedAt\": \"2026-11-26T10:42:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Ticketing - Types & Purchases (CRUDS)",
+      "description": "Billetterie sur événements publics activés : création de types de billets par l'organisateur et achat limité à 1 billet par personne extérieure sur l'événement.",
+      "item": [
+        {
+          "name": "Create Ticket Type",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"organizerId\": \"usr_a1b2c3d4\",\n  \"name\": \"Pass Standard\",\n  \"amount\": 25,\n  \"quantity\": 100\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ticketing/types", "host": ["{{baseUrl}}"], "path": ["ticketing", "types"] },
+            "description": "**Fonctionnalité :** Crée un type de billet (`name`, `amount`, `quantity`) pour un événement public dont la billetterie est activée.\n\n**Données retournées :** Objet type de billet créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Type de billet créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"tkt_type_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"organizerId\": \"usr_a1b2c3d4\",\n  \"name\": \"Pass Standard\",\n  \"amount\": 25,\n  \"quantity\": 100,\n  \"soldCount\": 0,\n  \"createdAt\": \"2026-11-26T10:45:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Ticket Types",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ticketing/types?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["ticketing", "types"],
+              "query": [{ "key": "eventId", "value": "{{eventId}}" }]
+            },
+            "description": "**Fonctionnalité :** Liste les types de billets disponibles pour un événement.\n\n**Données retournées :** Tableau JSON (`200 OK`) des types de billets."
+          },
+          "response": [
+            {
+              "name": "200 OK - Types de billets",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"tkt_type_a1b2c3d4\",\n    \"name\": \"Pass Standard\",\n    \"amount\": 25,\n    \"quantity\": 100,\n    \"soldCount\": 0\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Purchase Ticket (Sub-resource)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticketTypeId\": \"tkt_type_a1b2c3d4\",\n  \"lastName\": \"Dupont\",\n  \"firstName\": \"Lucas\",\n  \"address\": \"8 Avenue de l'Opéra, 75001 Paris\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ticketing/purchases", "host": ["{{baseUrl}}"], "path": ["ticketing", "purchases"] },
+            "description": "**Fonctionnalité :** Enregistre l'achat d'un billet avec nom, prénom, adresse complète et date d'achat.\n\n**Règles métier :** Maximum **1 billet par personne extérieure** pour un même événement (`409 Conflict` en cas de second achat ou de stock épuisé).\n\n**Données retournées :** Objet billet acheté (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Billet acheté",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"tkt_a1b2c3d4\",\n  \"ticketTypeId\": \"tkt_type_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"buyer\": {\n    \"lastName\": \"Dupont\",\n    \"firstName\": \"Lucas\",\n    \"address\": \"8 Avenue de l'Opéra, 75001 Paris\"\n  },\n  \"purchaseDate\": \"2026-11-26T10:50:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Purchases",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ticketing/purchases?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["ticketing", "purchases"],
+              "query": [{ "key": "eventId", "value": "{{eventId}}" }]
+            },
+            "description": "**Fonctionnalité :** Liste les billets achetés pour un événement.\n\n**Données retournées :** Tableau JSON (`200 OK`) des billets."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des billets",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"tkt_a1b2c3d4\",\n    \"ticketTypeId\": \"tkt_type_a1b2c3d4\",\n    \"eventId\": \"evt_a1b2c3d4\",\n    \"purchaseDate\": \"2026-11-26T10:50:00.000Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Purchase by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ticketing/purchases/{{ticketId}}", "host": ["{{baseUrl}}"], "path": ["ticketing", "purchases", "{{ticketId}}"] },
+            "description": "**Fonctionnalité :** Consulte un billet acheté via son identifiant.\n\n**Données retournées :** Objet billet (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail billet",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"tkt_a1b2c3d4\",\n  \"ticketTypeId\": \"tkt_type_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Purchase",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"address\": \"14 Rue Saint-Honoré, 75001 Paris\"\n}" },
+            "url": { "raw": "{{baseUrl}}/ticketing/purchases/{{ticketId}}", "host": ["{{baseUrl}}"], "path": ["ticketing", "purchases", "{{ticketId}}"] },
+            "description": "**Fonctionnalité :** Met à jour les coordonnées d'un billet acheté.\n\n**Données retournées :** Objet billet mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Billet mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"tkt_a1b2c3d4\",\n  \"buyer\": {\n    \"lastName\": \"Dupont\",\n    \"firstName\": \"Lucas\",\n    \"address\": \"14 Rue Saint-Honoré, 75001 Paris\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Purchase",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/ticketing/purchases/{{ticketId}}", "host": ["{{baseUrl}}"], "path": ["ticketing", "purchases", "{{ticketId}}"] },
+            "description": "**Fonctionnalité :** Annule un billet acheté et réincrémente la quantité disponible du type de billet associé.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Billet annulé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"tkt_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Shopping List (CRUDS)",
+      "description": "Liste des apports d'un événement (lorsque `shoppingListEnabled` est actif) avec nom unique par événement, quantité et heure d'arrivée.",
+      "item": [
+        {
+          "name": "Add Shopping Item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"userId\": \"usr_e5f6g7h8\",\n  \"name\": \"Boissons fraîches\",\n  \"quantity\": 24,\n  \"arrivalTime\": \"18:15\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/shopping-list", "host": ["{{baseUrl}}"], "path": ["shopping-list"] },
+            "description": "**Fonctionnalité :** Ajoute un élément à apporter à un événement si la shopping list est activée.\n\n**Règles métier :** Chaque élément (`name`) doit être unique pour un même événement (`409 Conflict` en cas de doublon).\n\n**Données retournées :** Objet élément créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Élément ajouté",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"shp_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"userId\": \"usr_e5f6g7h8\",\n  \"name\": \"Boissons fraîches\",\n  \"quantity\": 24,\n  \"arrivalTime\": \"18:15\",\n  \"createdAt\": \"2026-11-26T10:55:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List / Search Shopping Items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/shopping-list?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shopping-list"],
+              "query": [
+                { "key": "eventId", "value": "{{eventId}}" },
+                { "key": "q", "value": "", "disabled": true }
+              ]
+            },
+            "description": "**Fonctionnalité :** Liste les éléments prévus pour un événement avec recherche optionnelle par nom (`q`).\n\n**Données retournées :** Tableau JSON (`200 OK`) des éléments."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste shopping list",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"shp_a1b2c3d4\",\n    \"eventId\": \"evt_a1b2c3d4\",\n    \"name\": \"Boissons fraîches\",\n    \"quantity\": 24,\n    \"arrivalTime\": \"18:15\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Shopping Item by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/shopping-list/{{shoppingItemId}}", "host": ["{{baseUrl}}"], "path": ["shopping-list", "{{shoppingItemId}}"] },
+            "description": "**Fonctionnalité :** Récupère un élément de la shopping list par son identifiant.\n\n**Données retournées :** Objet élément (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail élément",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"shp_a1b2c3d4\",\n  \"name\": \"Boissons fraîches\",\n  \"quantity\": 24,\n  \"arrivalTime\": \"18:15\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Shopping Item",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 30,\n  \"arrivalTime\": \"18:00\"\n}" },
+            "url": { "raw": "{{baseUrl}}/shopping-list/{{shoppingItemId}}", "host": ["{{baseUrl}}"], "path": ["shopping-list", "{{shoppingItemId}}"] },
+            "description": "**Fonctionnalité :** Modifie le nom, la quantité ou l'heure d'arrivée d'un élément de la shopping list.\n\n**Données retournées :** Objet élément mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Élément mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"shp_a1b2c3d4\",\n  \"name\": \"Boissons fraîches\",\n  \"quantity\": 30,\n  \"arrivalTime\": \"18:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Shopping Item",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/shopping-list/{{shoppingItemId}}", "host": ["{{baseUrl}}"], "path": ["shopping-list", "{{shoppingItemId}}"] },
+            "description": "**Fonctionnalité :** Supprime un élément de la shopping list.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Élément supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"shp_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Carpooling - Bonus (CRUDS)",
+      "description": "Propositions de covoiturage associées à un événement lorsque `carpoolingEnabled` est actif (lieu et heure de départ, prix, places disponibles, temps maximum d'écart).",
+      "item": [
+        {
+          "name": "Create Carpool Ride",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"driverId\": \"usr_a1b2c3d4\",\n  \"departureLocation\": \"Gare de Lyon, Paris\",\n  \"departureTime\": \"17:45\",\n  \"price\": 5,\n  \"availableSeats\": 3,\n  \"maxDetourMinutes\": 30\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/carpooling", "host": ["{{baseUrl}}"], "path": ["carpooling"] },
+            "description": "**Fonctionnalité :** Propose un trajet en voiture pour un événement si le covoiturage est activé.\n\n**Données retournées :** Objet trajet créé (`201 Created`)."
+          },
+          "response": [
+            {
+              "name": "201 Created - Trajet créé",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"crp_a1b2c3d4\",\n  \"eventId\": \"evt_a1b2c3d4\",\n  \"driverId\": \"usr_a1b2c3d4\",\n  \"departureLocation\": \"Gare de Lyon, Paris\",\n  \"departureTime\": \"17:45\",\n  \"price\": 5,\n  \"availableSeats\": 3,\n  \"maxDetourMinutes\": 30,\n  \"createdAt\": \"2026-11-26T11:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List / Search Carpool Rides",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/carpooling?eventId={{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["carpooling"],
+              "query": [
+                { "key": "eventId", "value": "{{eventId}}" },
+                { "key": "departureLocation", "value": "", "disabled": true }
+              ]
+            },
+            "description": "**Fonctionnalité :** Liste les trajets de covoiturage filtrés par `eventId` ou lieu de départ (`departureLocation`).\n\n**Données retournées :** Tableau JSON (`200 OK`) des trajets."
+          },
+          "response": [
+            {
+              "name": "200 OK - Liste des trajets",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"crp_a1b2c3d4\",\n    \"eventId\": \"evt_a1b2c3d4\",\n    \"departureLocation\": \"Gare de Lyon, Paris\",\n    \"departureTime\": \"17:45\",\n    \"price\": 5,\n    \"availableSeats\": 3,\n    \"maxDetourMinutes\": 30\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Carpool Ride by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/carpooling/{{carpoolId}}", "host": ["{{baseUrl}}"], "path": ["carpooling", "{{carpoolId}}"] },
+            "description": "**Fonctionnalité :** Récupère un trajet de covoiturage via son identifiant.\n\n**Données retournées :** Objet trajet (`200 OK`) ou `404 Not Found`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Détail trajet",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"crp_a1b2c3d4\",\n  \"departureLocation\": \"Gare de Lyon, Paris\",\n  \"availableSeats\": 3\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Carpool Ride",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"availableSeats\": 2,\n  \"maxDetourMinutes\": 20\n}" },
+            "url": { "raw": "{{baseUrl}}/carpooling/{{carpoolId}}", "host": ["{{baseUrl}}"], "path": ["carpooling", "{{carpoolId}}"] },
+            "description": "**Fonctionnalité :** Met à jour les informations d'un trajet (places disponibles, heure, prix, écart maximum).\n\n**Données retournées :** Objet trajet mis à jour (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Trajet mis à jour",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"crp_a1b2c3d4\",\n  \"availableSeats\": 2,\n  \"maxDetourMinutes\": 20\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Carpool Ride",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/carpooling/{{carpoolId}}", "host": ["{{baseUrl}}"], "path": ["carpooling", "{{carpoolId}}"] },
+            "description": "**Fonctionnalité :** Supprime un trajet de covoiturage.\n\n**Données retournées :** Objet `{ \"deleted\": { ... } }` (`200 OK`)."
+          },
+          "response": [
+            {
+              "name": "200 OK - Trajet supprimé",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"deleted\": {\n    \"id\": \"crp_a1b2c3d4\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
